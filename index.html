@@ -3,30 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>新鮮野菜の直売所 - 農家のめぐみ</title>
+    <title>農家のめぐみ - 新鮮野菜の直売所</title>
     <style>
         /* =========================================
            基本設定・カラーパレット
         ========================================= */
         :root {
-            --base-green: #eef7f0;
-            --main-green: #4caf50;
-            --dark-green: #2e7d32;
+            /* 緑ベースの配色 */
+            --base-green: #dcedc8;
+            --main-green: #558b2f;
+            --dark-green: #33691e;
+            --accent-color: #ffb300;
             
             /* 野菜の連想色 */
-            --color-nasu: #5a2a82;     /* ナス: 紫 */
-            --color-piman: #228b22;    /* ピーマン: 鮮やかな緑 */
-            --color-onion: #d2691e;    /* タマネギ: オレンジ茶 */
-            --color-daikon: #7f8c8d;   /* ダイコン: 落ち着いたグレー/白 */
-            --color-okra: #9acd32;     /* オクラ: 黄緑 */
-            --color-pea: #8fbc8f;      /* エンドウ豆: 淡い緑 */
-            --color-tomato: #e74c3c;   /* トマト: 赤 */
+            --color-nasu: #673ab7;     /* ナス: 紫 */
+            --color-piman: #43a047;    /* ピーマン: 鮮やかな緑 */
+            --color-onion: #f4a460;    /* タマネギ: オレンジ茶 */
+            --color-daikon: #78909c;   /* ダイコン: 落ち着いた青みグレー/白 */
+            --color-okra: #9ccc65;     /* オクラ: 黄緑 */
+            --color-pea: #81c784;      /* エンドウ豆: 淡い緑 */
+            --color-tomato: #e53935;   /* トマト: 赤 */
         }
 
+        /* =========================================
+           背景デザイン（麻・リネン風のテクスチャ）
+        ========================================= */
         body {
             margin: 0;
-            font-family: 'Hiragino Maru Gothic ProN', 'Quicksand', sans-serif;
+            font-family: 'Hiragino Maru Gothic ProN', 'Rounded M+ 1c', 'Quicksand', sans-serif;
             background-color: var(--base-green);
+            /* CSSグラデーションで麻布の網目を表現 */
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(51, 105, 30, 0.04) 2px, rgba(51, 105, 30, 0.04) 4px),
+                repeating-linear-gradient(-45deg, transparent, transparent 2px, rgba(51, 105, 30, 0.04) 2px, rgba(51, 105, 30, 0.04) 4px);
             color: #333;
         }
 
@@ -35,13 +44,21 @@
             color: white;
             text-align: center;
             padding: 2rem 1rem;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            border-bottom: 4px dashed rgba(255,255,255,0.3); /* 布の縫い目風 */
         }
 
         h1 {
             margin: 0;
-            font-size: 2rem;
+            font-size: 2.2rem;
             letter-spacing: 2px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
         }
 
         /* =========================================
@@ -51,9 +68,9 @@
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 10px;
-            padding: 20px;
-            max-width: 800px;
+            gap: 12px;
+            padding: 25px 15px;
+            max-width: 900px;
             margin: 0 auto;
         }
 
@@ -62,17 +79,22 @@
             border: 2px solid var(--main-green);
             color: var(--main-green);
             padding: 10px 20px;
-            border-radius: 30px;
-            font-size: 1rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .veg-btn:hover {
+        .veg-btn:hover, .veg-btn.active-btn {
             background-color: var(--main-green);
             color: white;
-            transform: translateY(-2px);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
         }
 
         /* =========================================
@@ -80,48 +102,64 @@
         ========================================= */
         main {
             max-width: 800px;
-            margin: 20px auto;
+            margin: 0 auto 30px;
             padding: 0 20px;
-            min-height: 250px;
+            min-height: 380px;
+            position: relative;
         }
 
         .veg-card {
             display: none;
-            background: white;
-            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
             padding: 40px;
             text-align: center;
-            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 2px dashed #ddd; /* パッチワーク風 */
         }
 
-        /* フェードインアニメーションの設定 */
+        /* フェードインアニメーション */
         .veg-card.active {
             display: block;
-            animation: fadeIn 0.6s ease forwards;
+            animation: fadeIn 0.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
         }
 
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(15px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* 絵文字アイコン */
+        .veg-emoji {
+            font-size: 6rem;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 8px 8px rgba(0,0,0,0.15));
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
         }
 
         /* 野菜の名前（大きく）、概要（小さく） */
         .veg-title {
-            font-size: 3rem;
-            margin: 0 0 10px 0;
+            font-size: 3.5rem;
+            margin: 0 0 15px 0;
+            font-weight: 900;
+            letter-spacing: 2px;
         }
 
         .veg-desc {
-            font-size: 1.1rem;
-            color: #666;
-            line-height: 1.6;
+            font-size: 1.2rem;
+            color: #555;
+            line-height: 1.8;
             margin: 0;
+            padding: 15px;
+            background: rgba(0,0,0,0.03);
+            border-radius: 10px;
         }
 
         /* 野菜ごとのテーマカラー適用 */
@@ -139,145 +177,176 @@
         .comments-section {
             max-width: 800px;
             margin: 40px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+            padding: 35px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border: 2px dashed #ddd;
         }
 
         .comments-section h3 {
             color: var(--dark-green);
-            border-bottom: 2px solid var(--base-green);
+            border-bottom: 3px solid var(--base-green);
             padding-bottom: 10px;
             margin-top: 0;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .comment-form {
             display: flex;
             flex-direction: column;
             gap: 15px;
-            margin-bottom: 30px;
+            margin-bottom: 35px;
         }
 
         .comment-form input, 
         .comment-form textarea {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
             font-family: inherit;
+            font-size: 1rem;
             box-sizing: border-box;
+            background-color: #fafafa;
+            transition: border-color 0.3s;
+        }
+
+        .comment-form input:focus, 
+        .comment-form textarea:focus {
+            outline: none;
+            border-color: var(--main-green);
+            background-color: white;
         }
 
         .comment-form button {
-            background-color: var(--main-green);
-            color: white;
+            background-color: var(--accent-color);
+            color: #333;
             border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 1rem;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
-            transition: background-color 0.3s;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
 
         .comment-form button:hover {
-            background-color: var(--dark-green);
+            background-color: #ff9800;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
         }
 
         .comment-list {
             list-style: none;
             padding: 0;
             margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
         }
 
         .comment-item {
-            border-bottom: 1px dashed #ccc;
-            padding: 15px 0;
+            background: #f9f9f9;
+            border-left: 5px solid var(--main-green);
+            padding: 15px 20px;
+            border-radius: 8px;
         }
 
         .comment-name {
             font-weight: bold;
             color: var(--dark-green);
-            margin-bottom: 5px;
-            font-size: 0.9rem;
+            margin-bottom: 8px;
+            font-size: 1rem;
         }
 
         .comment-text {
             margin: 0;
             color: #444;
-            line-height: 1.5;
+            line-height: 1.6;
             white-space: pre-wrap;
         }
 
         .comment-date {
-            font-size: 0.8rem;
-            color: #999;
-            margin-top: 5px;
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 10px;
+            text-align: right;
         }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>新鮮野菜の直売所</h1>
-        <p>農家から直接、食卓へお届けします</p>
+        <h1>🧺 農家のめぐみ直売所</h1>
+        <p>〜 大地と太陽が育てた、自慢のやさい達 〜</p>
     </header>
 
     <nav class="nav-container">
-        <button class="veg-btn" onclick="showVeg('nasu')">ナス</button>
-        <button class="veg-btn" onclick="showVeg('piman')">ピーマン</button>
-        <button class="veg-btn" onclick="showVeg('onion')">タマネギ</button>
-        <button class="veg-btn" onclick="showVeg('daikon')">ダイコン</button>
-        <button class="veg-btn" onclick="showVeg('okra')">オクラ</button>
-        <button class="veg-btn" onclick="showVeg('pea')">エンドウ豆</button>
-        <button class="veg-btn" onclick="showVeg('tomato')">トマト</button>
+        <button class="veg-btn active-btn" onclick="showVeg('nasu', this)">🍆 ナス</button>
+        <button class="veg-btn" onclick="showVeg('piman', this)">🫑 ピーマン</button>
+        <button class="veg-btn" onclick="showVeg('onion', this)">🧅 タマネギ</button>
+        <button class="veg-btn" onclick="showVeg('daikon', this)">🌿 ダイコン</button>
+        <button class="veg-btn" onclick="showVeg('okra', this)">🌟 オクラ</button>
+        <button class="veg-btn" onclick="showVeg('pea', this)">🫛 エンドウ豆</button>
+        <button class="veg-btn" onclick="showVeg('tomato', this)">🍅 トマト</button>
     </nav>
 
     <main>
         <div id="card-nasu" class="veg-card active">
+            <span class="veg-emoji">🍆</span>
             <h2 class="veg-title">ナス</h2>
-            <p class="veg-desc">濃い紫色の艶やかなナスです。火を通すとトロトロに。焼いても揚げても美味しくいただけます。</p>
+            <p class="veg-desc">濃い紫色の艶やかなナスです。火を通すとトロトロに。焼いても揚げても美味しくいただけます。油との相性は抜群です！</p>
         </div>
 
         <div id="card-piman" class="veg-card">
+            <span class="veg-emoji">🫑</span>
             <h2 class="veg-title">ピーマン</h2>
-            <p class="veg-desc">ビタミンたっぷり！苦味が少なくてお子様でも食べやすい、採れたてのピーマンです。</p>
+            <p class="veg-desc">ビタミンたっぷり！苦味が少なくてお子様でも食べやすい、採れたて肉厚なピーマンです。チンジャオロースにも最適。</p>
         </div>
 
         <div id="card-onion" class="veg-card">
+            <span class="veg-emoji">🧅</span>
             <h2 class="veg-title">タマネギ</h2>
-            <p class="veg-desc">じっくり炒めると甘みが引き立ちます。シャキシャキとした食感がたまらない新タマネギ。</p>
+            <p class="veg-desc">じっくり炒めると甘みが引き立ちます。スライスしてサラダにしても辛味が少ない、みずみずしいタマネギです。</p>
         </div>
 
         <div id="card-daikon" class="veg-card">
+            <span class="veg-emoji">🌿</span>
             <h2 class="veg-title">ダイコン</h2>
-            <p class="veg-desc">みずみずしくてほんのり甘いダイコン。おでんなどの煮物や、シャキシャキのサラダにぴったりです。</p>
+            <p class="veg-desc">みずみずしくてほんのり甘い、純白のダイコン。おでんやブリ大根などの煮物はもちろん、シャキシャキのサラダにもぴったりです。</p>
         </div>
 
         <div id="card-okra" class="veg-card">
+            <span class="veg-emoji">🌟</span>
             <h2 class="veg-title">オクラ</h2>
-            <p class="veg-desc">独特のネバネバが体にいい！夏バテ予防に最適な、星型が可愛い新鮮オクラです。</p>
+            <p class="veg-desc">独特のネバネバが体にいい！夏バテ予防に最適な、切ると星型が可愛い新鮮オクラです。サッと茹でておひたしに。</p>
         </div>
 
         <div id="card-pea" class="veg-card">
+            <span class="veg-emoji">🫛</span>
             <h2 class="veg-title">エンドウ豆</h2>
-            <p class="veg-desc">サクサクした食感と、噛むほどに広がるほんのりした甘みが特徴のエンドウ豆です。</p>
+            <p class="veg-desc">サクサクした食感と、噛むほどに広がるほんのりした甘みが特徴。豆ごはんや付け合わせにすると食卓がパッと華やぎます。</p>
         </div>
 
         <div id="card-tomato" class="veg-card">
+            <span class="veg-emoji">🍅</span>
             <h2 class="veg-title">トマト</h2>
-            <p class="veg-desc">太陽の光をたっぷり浴びて育った、真っ赤でジューシーなもぎたてトマト！</p>
+            <p class="veg-desc">太陽の光をたっぷり浴びて育った、真っ赤でジューシーなもぎたてトマト！皮がピンと張っていて、甘味と酸味のバランスが絶妙です。</p>
         </div>
     </main>
 
     <section class="comments-section">
-        <h3>お客様の声</h3>
+        <h3>📝 採れたてメッセージノート</h3>
         
         <form id="comment-form" class="comment-form">
             <input type="text" id="author-name" placeholder="お名前 (任意)">
-            <textarea id="comment-text" rows="3" placeholder="お野菜の感想やメッセージをお書きください" required></textarea>
-            <button type="submit">メッセージを投稿する</button>
+            <textarea id="comment-text" rows="3" placeholder="「トマトが甘くて美味しかったです！」など、お気軽に感想をお書きください✨" required></textarea>
+            <button type="submit">ノートに書き込む</button>
         </form>
 
         <ul id="comment-list" class="comment-list">
@@ -285,17 +354,24 @@
     </section>
 
     <script>
-        function showVeg(vegId) {
+        function showVeg(vegId, btnElement) {
             // すべてのカードからactiveクラスを外す
             const cards = document.querySelectorAll('.veg-card');
-            cards.forEach(card => {
-                card.classList.remove('active');
-            });
+            cards.forEach(card => card.classList.remove('active'));
 
-            // 選択された野菜のカードにactiveクラスを付けてフェードインさせる
+            // すべてのボタンからactive-btnクラスを外す
+            const btns = document.querySelectorAll('.veg-btn');
+            btns.forEach(btn => btn.classList.remove('active-btn'));
+
+            // 選択された野菜のカードをフェードイン
             const targetCard = document.getElementById('card-' + vegId);
             if(targetCard) {
                 targetCard.classList.add('active');
+            }
+
+            // 押されたボタンをアクティブ状態にする
+            if(btnElement) {
+                btnElement.classList.add('active-btn');
             }
         }
     </script>
@@ -306,13 +382,13 @@
 
         // ここに自分のconfigを貼る
         const firebaseConfig = {
-        apiKey: "AIzaSyCFRD-ejlvO4jLteDShmv_UjQUyVbXoVQE",
-       authDomain: "sanchoku-d4ec8.firebaseapp.com",
-       projectId: "sanchoku-d4ec8",
-       storageBucket: "sanchoku-d4ec8.firebasestorage.app",
-       messagingSenderId: "107461989075",
-       appId: "1:107461989075:web:347abd13ffe824224e3a26"
-       };
+  　　　apiKey: "AIzaSyCFRD-ejlvO4jLteDShmv_UjQUyVbXoVQE",
+  　　　authDomain: "sanchoku-d4ec8.firebaseapp.com",
+  　　　projectId: "sanchoku-d4ec8",
+ 　　　 storageBucket: "sanchoku-d4ec8.firebasestorage.app",
+ 　　　 messagingSenderId: "107461989075",
+ 　　　 appId: "1:107461989075:web:347abd13ffe824224e3a26"
+　　　　};
 
 
         // Firebaseの初期化
@@ -325,7 +401,7 @@
         // コメントを読み込んで画面に表示する関数
         async function loadComments() {
             try {
-                // プレースホルダー状態だとエラーになるため、一旦リストをクリア
+                // 初期化または再読み込み時にリストを空にする
                 commentList.innerHTML = '';
                 
                 // コレクション「comments」から createdAt の降順（新しい順）で取得
@@ -335,13 +411,13 @@
                 querySnapshot.forEach((doc) => {
                     const data = doc.data();
                     
-                    // DOM要素を生成して textContent を使う（XSS対策）
+                    // DOM要素を生成して textContent を使う（XSS対策として必須）
                     const li = document.createElement('li');
                     li.className = 'comment-item';
 
                     const nameDiv = document.createElement('div');
                     nameDiv.className = 'comment-name';
-                    nameDiv.textContent = data.name ? data.name : '匿名のお客様';
+                    nameDiv.textContent = data.name ? data.name : '匿名のお客様 👤';
 
                     const textP = document.createElement('p');
                     textP.className = 'comment-text';
@@ -349,7 +425,8 @@
 
                     const dateDiv = document.createElement('div');
                     dateDiv.className = 'comment-date';
-                    // 日付の簡易フォーマット (createdAtが文字列として保存される前提の簡易処理)
+                    
+                    // createdAtが数値(ミリ秒)で保存されている場合のフォーマット
                     const dateObj = data.createdAt ? new Date(data.createdAt) : new Date();
                     dateDiv.textContent = dateObj.toLocaleString('ja-JP');
 
@@ -360,7 +437,7 @@
                     commentList.appendChild(li);
                 });
             } catch (error) {
-                console.log("Firebaseの設定が行われていないか、読み込みエラーです。設定を更新してください。");
+                console.log("※ 現在はデモ用のプレースホルダー状態です。ご自身のFirebase設定を貼り付けるとコメント機能が動作します。");
             }
         }
 
@@ -372,11 +449,11 @@
             const textInput = document.getElementById('comment-text').value;
 
             try {
-                // コレクション「comments」にドキュメントを追加
+                // コレクション「comments」にドキュメントを追加 (createdAtに現在時刻のミリ秒を保存)
                 await addDoc(collection(db, "comments"), {
                     name: nameInput,
                     text: textInput,
-                    createdAt: new Date().toISOString() // タイムスタンプとして現在時刻を保存
+                    createdAt: new Date().getTime() 
                 });
 
                 // 入力欄をクリアしてコメント一覧を再読み込み
@@ -385,12 +462,12 @@
                 loadComments();
 
             } catch (error) {
-                alert("コメントの送信に失敗しました。Firebaseの設定を確認してください。");
+                alert("コメントの送信に失敗しました。Firebaseの接続設定（firebaseConfig）をご確認ください。");
                 console.error("Error adding document: ", error);
             }
         });
 
-        // 初期読み込み
+        // ページ読み込み時にコメントを取得
         loadComments();
     </script>
 </body>
